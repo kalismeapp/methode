@@ -17,6 +17,7 @@ working, rewritten to fit any project.
    existing checks in `tools/gates.json` (format: [`guards/gates.example.json`](guards/gates.example.json)),
    and run `python3 gate_selftest.py tools/gates.json`. Each check runs on a clean copy, then on
    a copy where the defect it claims to catch has been injected. A check that stays green is blind.
+   The script also lives alone in [`kalismeapp/gate-selftest`](https://github.com/kalismeapp/gate-selftest).
 2. **Paste one rule into your `CLAUDE.md`:** "Written, committed, pushed and live are four
    different states. Before reporting one, prove it with a command (`grep`, `git log`,
    `git status`, the served page)."
@@ -36,7 +37,7 @@ $ python3 guards/gate_selftest.py tools/gates.json
 [blind] no_todo: green despite the injected defect
 ```
 
-The second check was `grep -rn "TODO" src/ | grep -v "src/"`: the filter removes every line it
+The second check was `! grep -rn "TODO" src/ | grep -v "src/"`: the filter removes every line it
 finds, so it could never fail. It had been green from day one, and nobody would have looked at it.
 
 Each check is described once, with the defect that must turn it red (appended to the end of the

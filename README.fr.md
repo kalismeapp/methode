@@ -19,6 +19,7 @@ n'importe quel projet.
    puis lancer `python3 gate_selftest.py tools/gates.json`. Chaque contrôle tourne sur une copie
    propre, puis sur une copie où l'on a injecté le défaut qu'il prétend attraper. Un contrôle qui
    reste vert est aveugle.
+   Le script existe aussi seul, dans [`kalismeapp/gate-selftest`](https://github.com/kalismeapp/gate-selftest).
 2. **Coller une règle dans votre `CLAUDE.md` :** « Écrit, commité, poussé et en ligne sont quatre
    états différents. Avant d'en annoncer un, le prouver par une commande (`grep`, `git log`,
    `git status`, la page servie). »
@@ -40,7 +41,7 @@ $ python3 guards/gate_selftest.py tools/gates.json
 [blind] no_todo: green despite the injected defect
 ```
 
-Le second contrôle était `grep -rn "TODO" src/ | grep -v "src/"` : le filtre retire chaque ligne
+Le second contrôle était `! grep -rn "TODO" src/ | grep -v "src/"` : le filtre retire chaque ligne
 trouvée, il ne pouvait donc jamais échouer. Il était vert depuis le premier jour, et personne ne
 l'aurait regardé.
 

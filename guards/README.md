@@ -10,7 +10,7 @@ in your home folder, `push_queue.py` pushes only when you run it.
 - `gate_selftest.py`: for each gate in `tools/gates.json`, checks that the command
   is green on a clean copy, then red once the defect is injected. Verdicts:
   healthy, blind, already red (missing command included), no counter-test.
-  Exits 1 on any verdict other than healthy. Format: see `gates.example.json`, to be
+  Exits 1 on any verdict other than healthy, 2 if the register is unreadable or empty. Format: see `gates.example.json`, to be
   copied to `tools/gates.json` (the register is read from `tools/`, and commands
   run from the repository root, its parent folder).
 - `decisions_lint.py [DECISIONS.md]`: every open `## D-NNN · question` block carries

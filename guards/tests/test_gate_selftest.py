@@ -73,6 +73,23 @@ class TestSelftest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertEqual(r.stdout.count("[healthy]"), 2)
 
+    def test_empty_register_is_not_a_green(self):
+        self.assertEqual(verdict().returncode, 2)
+
+    def test_malformed_entries_get_a_verdict(self):
+        r = verdict(5, {"name": "nocmd", "counter_test": CT},
+                    gate("oddct", HEALTHY, ct=None) | {"counter_test": "a.txt"})
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(r.stdout.count("[no counter-test]"), 3)
+
+    def test_injection_never_leaves_the_copy(self):
+        with tempfile.TemporaryDirectory() as outside:
+            victim = Path(outside) / "victim.txt"
+            victim.write_text("clean\n", encoding="utf-8")
+            r = verdict(gate("escape", HEALTHY, ct={"file": str(victim), "injection": "DEFECT\n"}))
+            self.assertIn("[no counter-test] escape: file outside", r.stdout)
+            self.assertEqual(victim.read_text(encoding="utf-8"), "clean\n")
 
 if __name__ == "__main__":
     unittest.main()

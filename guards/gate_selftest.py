@@ -8,8 +8,8 @@ For each gate in tools/gates.json (or the path given as argument):
 
 Verdicts: healthy, blind (green despite the defect), already red (control run
 failing, missing command included: the counter-test then proves nothing), no
-counter-test. Exits 1 on any verdict other than healthy: "I could not look" is
-never a green.
+counter-test. Exits 1 on any verdict other than healthy, 2 when the register is
+unreadable or empty: "I could not look" is never a green.
 
 Repository root: the parent of the folder holding the register (the register
 lives in tools/gates.json, commands run from the root). MIT license.
@@ -35,13 +35,20 @@ def run(command, cwd):
 
 def judge(gate, root):
     """Return (verdict, detail) for one gate."""
-    ct = gate.get("counter_test") or {}
-    if not ct.get("file") or not ct.get("injection"):
+    if not isinstance(gate, dict) or not gate.get("command"):
+        return "no counter-test", "entry without a command"
+    ct = gate.get("counter_test")
+    if not isinstance(ct, dict) or not ct.get("file") or not ct.get("injection"):
         return "no counter-test", "counter_test field incomplete"
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "repo"
-        shutil.copytree(root, copy, ignore=IGNORED)
-        target = copy / ct["file"]
+        try:
+            shutil.copytree(root, copy, ignore=IGNORED, symlinks=True)
+        except (OSError, shutil.Error) as e:
+            return "no counter-test", f"repository could not be copied: {e}"
+        target = (copy / str(ct["file"])).resolve()
+        if not target.is_relative_to(copy.resolve()):
+            return "no counter-test", f"file outside the repository: {ct['file']}"
         if not target.is_file():
             return "no counter-test", f"file missing: {ct['file']}"
         if run(gate["command"], copy) != 0:
@@ -57,15 +64,19 @@ def main(argv):
     path = Path(argv[1] if len(argv) > 1 else "tools/gates.json")
     try:
         gates = json.loads(path.read_text(encoding="utf-8"))["gates"]
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"register unreadable ({path}): {e}")
+        return 2
+    if not isinstance(gates, list) or not gates:
+        print(f"register empty or malformed ({path}): nothing was checked")
         return 2
     root = path.resolve().parent.parent
     failed = False
     for gate in gates:
         verdict, detail = judge(gate, root)
-        print(f"[{verdict}] {gate.get('name', '?')}: {detail}")
-        if not gate.get("does_not_cover"):
+        name = gate.get("name", "?") if isinstance(gate, dict) else "?"
+        print(f"[{verdict}] {name}: {detail}")
+        if isinstance(gate, dict) and not gate.get("does_not_cover"):
             print("   warning: does_not_cover is empty")
         failed |= verdict != "healthy"
     return 1 if failed else 0
