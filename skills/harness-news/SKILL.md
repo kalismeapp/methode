@@ -1,6 +1,6 @@
 ---
 name: harness-news
-description: Evaluate what a new Claude Code feature or session tool (hook, plugin, imported skill, connector, mode, new model) would add to the existing setup, and turn it into a proposal that can be decided. Use when the person in charge asks what a new feature is good for, whether to adopt it, or when an announcement offers a mechanism that overlaps an existing guard.
+description: Evaluate what a new Claude Code feature or session tool (hook, plugin, imported skill, connector, mode, new model) would add to the existing setup, and turn it into a proposal that can be decided. Use when the user asks what a new feature is good for, whether to adopt it, or when an announcement offers a mechanism that overlaps an existing guard.
 ---
 
 # /harness-news: measure a new feature against the setup before adding it
@@ -57,7 +57,7 @@ is fixed in a separate, named commit, not left as a "to do" line in the study.
 ## 6 · The decision
 
 A single block in the register (`/decisions`, add mode), reversible, with stage 1 as the dated
-default and the blocking stages waiting for the agreement of the person in charge: they change what
+default and the blocking stages waiting for the agreement of the user: they change what
 the session refuses. The study lives in `tools/setup_audits/<date>_<subject>.md`, in 7 sections:
 key points · what it is · the setup in layers · the use cases · the proposal · autonomy and
 security · limits.

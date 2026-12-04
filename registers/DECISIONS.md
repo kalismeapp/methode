@@ -1,6 +1,6 @@
 # Decision register
 
-Only what requires the person in charge belongs here: what Claude can measure or do is work,
+Only what requires the user belongs here: what Claude can measure or do is work,
 not a decision. Each decision is written when it arises, never only in the body of a message.
 Usage: skill [`decisions`](../skills/decisions/SKILL.md). Format check:
 `python3 guards/decisions_lint.py DECISIONS.md`.
@@ -9,7 +9,7 @@ Three natures:
 
 | nature | what it is |
 |---|---|
-| `word` | the person in charge decides, nobody else can |
+| `word` | the user decides, nobody else can |
 | `action` | only they can act (an account, a device, a signature) |
 | `event` | nothing to decide, waiting for a dated fact |
 
@@ -30,7 +30,7 @@ Fictional example, to be replaced with your own:
 - **measured**: 2026-01-12
 - **verdict**: OPEN: retention read as 7 days in the configuration
 
-**The question**: one sentence, put the way the person in charge would read it cold.
+**The question**: one sentence, put the way the user would read it cold.
 
 **What is measured**: the facts, with their source, measured BEFORE writing this block.
 

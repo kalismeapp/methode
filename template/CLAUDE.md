@@ -38,7 +38,7 @@ is handled right away, or explicitly becomes a tracked task. Never a task closed
 The minimum that solves it, every changed line traces back to the request, and what my change
 leaves orphaned goes out in the same commit. Sobriety applies to the means, never to coverage.
 
-## Golden rule 6 · What only the person in charge can do
+## Golden rule 6 · What only the user can do
 
 It is flagged as a required action, with the **exact** command ready to paste (paths and
 arguments included), dry-run before being given.
@@ -46,7 +46,7 @@ arguments included), dry-run before being given.
 ## Golden rule 7 · Decisions and the report
 
 **Decisions**: what I can measure or do is work. Only the irreversible and the external go to
-the person in charge, and are written to `DECISIONS.md` when they arise, probe run first.
+the user, and are written to `DECISIONS.md` when they arise, probe run first.
 Skill: `decisions`.
 
 **Report**, only when the goal is reached (keep going as long as possible), always in this
@@ -55,14 +55,14 @@ order:
 1. **What I did**: verified facts, and where they landed (local, committed, pushed, live).
    Last lines: "Capitalization:" (skill `capitalize`) and "The Second:" (skill `second`).
 2. **What remains**: for me, for you.
-3. **What you need to decide** (the headings address the person in charge): numbered, one
+3. **What you need to decide** (the headings address the user): numbered, one
    sentence each, what it unblocks; or "nothing".
 
 Never a decision disguised as a polite offer.
 
 ## Learning from every correction
 
-After each correction from the person in charge, immediately, an entry in `tasks/lessons.md`:
+After each correction from the user, immediately, an entry in `tasks/lessons.md`:
 `[date] | what went wrong | rule for next time`, filed under its theme. The TRANSVERSAL themes
 of `tasks/lessons_INDEX.md` are read at the start; the others, when entering their domain.
 `tasks/lessons.md` is never read in full.

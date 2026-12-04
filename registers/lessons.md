@@ -1,6 +1,6 @@
 # Lessons
 
-One lesson after each correction from the person in charge, immediately, in the format:
+One lesson after each correction from the user, immediately, in the format:
 `[YYYY-MM-DD] | what went wrong | rule for next time`
 
 Each lesson lives under a theme. This file is never read in full: read the themes marked

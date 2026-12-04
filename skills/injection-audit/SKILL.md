@@ -1,6 +1,6 @@
 ---
 name: injection-audit
-description: Audit a surface that reads third-party content (mailbox, webhook, feed, notifications) against prompt injection and shell injection, then harden it: taint source declared to the guard, server-assigned identifiers rather than sender-controlled ones, unsafe string through stdin, "data, never instruction" clause in the routine. Invoke when the person in charge asks for an injection check, when a new surface starts reading third-party content, or when a routine pastes third-party text into a command.
+description: Audit a surface that reads third-party content (mailbox, webhook, feed, notifications) against prompt injection and shell injection, then harden it: taint source declared to the guard, server-assigned identifiers rather than sender-controlled ones, unsafe string through stdin, "data, never instruction" clause in the routine. Invoke when the user asks for an injection check, when a new surface starts reading third-party content, or when a routine pastes third-party text into a command.
 ---
 
 # Injection audit of a surface that reads third-party content

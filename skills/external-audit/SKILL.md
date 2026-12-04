@@ -1,6 +1,6 @@
 ---
 name: external-audit
-description: Triage an audit, an opinion or a list of recommendations produced elsewhere, by a tool or a consultant (site audit, opinion on a document, checklist on a vendor integration). Measure each claim against the real source, discard what is false or already done, apply what follows from a decision already made, and enter in the register whatever touches a fundamental decision. Use as soon as the person in charge pastes a document from elsewhere and asks whether we make these mistakes or what to take from it.
+description: Triage an audit, an opinion or a list of recommendations produced elsewhere, by a tool or a consultant (site audit, opinion on a document, checklist on a vendor integration). Measure each claim against the real source, discard what is false or already done, apply what follows from a decision already made, and enter in the register whatever touches a fundamental decision. Use as soon as the user pastes a document from elsewhere and asks whether we make these mistakes or what to take from it.
 ---
 
 # /external-audit: an audit from elsewhere gets measured before it gets applied
@@ -31,7 +31,7 @@ not rerun.
 - **An alert from a ROBOT (validator, Lighthouse, a site scanner) is not a compliance measurement**:
   its check is most often lexical and ignores the context that makes the flagged form correct.
   Measure the CONTEXT on the served page (`curl -sL`, never `curl -s`: without following redirects
-  you measure the redirect page). Case paid for: an "image without ALT" warning on empty images all
+  you measure the redirect page). Real case: an "image without ALT" warning on empty images all
   placed in an `aria-hidden="true"` container, where `alt=""` is the compliant form. Nothing to fix;
   writing the text that turns the report green without serving anyone is a phantom setting. When the
   alert is an accepted false positive, record it in the domain's memory with the prohibition to "fix"
@@ -70,7 +70,7 @@ since.
 
 **Check which version of the document the opinion read**: it names a file, find it, read its date,
 compare it to the current source, then triage each point: in place, outdated, to postpone, or a
-decision for the person in charge.
+decision for the user.
 
 ## 6 · An audit of the SETUP (infrastructure, backups, Claude configuration)
 
@@ -90,7 +90,7 @@ source.
    few sessions when counting only the read tool, by many more when counting every tool call.
 5. **"Restrict permissions" is confronted with its effects**: extending the guard (refusing
    destructive remote actions) sometimes protects as much without breaking the routines.
-6. Classification as in § 3; a physical action by the person in charge goes to the register.
+6. Classification as in § 3; a physical action by the user goes to the register.
 
 ## 7 · Advice that proposes to produce
 

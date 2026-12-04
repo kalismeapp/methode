@@ -1,13 +1,13 @@
 ---
 name: blast-radius
-description: Find, before writing the first line, everything a code change can break ELSEWHERE than in the diff (other build targets, data persisted on users' devices, UI tests, external services), then prove by a real execution the single fact that makes the change safe. Use as soon as the person in charge asks for a change (rename, remove, move, change a behavior, a key, a label, an identifier), when a brief asserts something about existing code ("X already handles Y"), before a bug fix or a refactor, and before saying "this breaks nothing".
+description: Find, before writing the first line, everything a code change can break ELSEWHERE than in the diff (other build targets, data persisted on users' devices, UI tests, external services), then prove by a real execution the single fact that makes the change safe. Use as soon as the user asks for a change (rename, remove, move, change a behavior, a key, a label, an identifier), when a brief asserts something about existing code ("X already handles Y"), before a bug fix or a refactor, and before saying "this breaks nothing".
 ---
 
 # /blast-radius: what a change breaks elsewhere is found beforehand, and proved
 
 Method inspired by `michael-denyer/pstack-claude` (MIT license), text rewritten; the survey in § 3
 is adapted from a past project.
-The need, as stated by the person in charge: *"when I ask you for a change, identify everything
+The need, as stated by the user: *"when I ask you for a change, identify everything
 that could be broken"*. Before this skill, the step lived scattered across lessons.
 
 **Listing the callers is not the work**: `grep` returns them. The work is the breakage that `grep`
@@ -56,7 +56,7 @@ and **write where you stopped**:
 4. I ran it: a test or a script that calls the real code and fails loudly if I am wrong.
 5. I reproduced it in the running application (simulator, UI test, device).
 
-Level 4 is most often a unit test of a few lines. Running a build alongside the person in charge's
+Level 4 is most often a unit test of a few lines. Running a build alongside the user's
 corrupts a shared cache: let them confirm in their own environment, with the exact command. A red is
 read like a green: it is the expected disagreement that proves, not the color (an exception prints
 red too).
@@ -89,8 +89,8 @@ missing in strings and prose.
 ## Known pitfalls
 
 - "Dead code since version N" is not proved in the repository alone: an OLD installed binary may
-  still write the key that the current code reads, then update itself. On a past project, a mechanism
-  "closed" since a major version was still arming on users of an old version. Measure in production
+  still write the key that the current code reads, then update itself. An old installed binary can
+  still write the key long after the code that wrote it was removed. Measure in production
   data the last activity per major version and the update paths, BEFORE removing a reader of a
   persisted key.
 - The VALUE of a shared constant may be written by hand in several targets where the constant's name

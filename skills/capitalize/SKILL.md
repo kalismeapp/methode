@@ -1,6 +1,6 @@
 ---
 name: capitalize
-description: At each goal reached, assess whether what the session just accomplished contains a reusable method (approach, sequence, reasoning), then create the skill that keeps it or enrich the one that already exists. Also keeps successes: what the person in charge or an external measurement validated, with the ingredient that made the difference. Use before writing an end-of-goal report, when a skill followed along the way turned out wrong or incomplete, when the person in charge corrects a way of working, or when they validate a delivered result.
+description: At each goal reached, assess whether what the session just accomplished contains a reusable method (approach, sequence, reasoning), then create the skill that keeps it or enrich the one that already exists. Also keeps successes: what the user or an external measurement validated, with the ingredient that made the difference. Use before writing an end-of-goal report, when a skill followed along the way turned out wrong or incomplete, when the user corrects a way of working, or when they validate a delivered result.
 ---
 
 # /capitalize: what a session learned does not die with it
@@ -15,7 +15,7 @@ I'm done, so never. The trigger has to live in the harness: a `Stop` hook
 (`guards/hook_stop_report.py`) refuses an end-of-goal report that lacks a "Capitalization:" line.
 Doing the assessment **before** writing the report avoids one more round.
 
-The assessment covers the **whole goal**, from the person in charge's request, not just the last turn.
+The assessment covers the **whole goal**, from the user's request, not just the last turn.
 
 ## 1 · The 3 signals of a method worth keeping
 
@@ -23,7 +23,7 @@ The assessment covers the **whole goal**, from the person in charge's request, n
    and which will come back: a batch, a pass, a pipeline, an investigation, a port.
 2. **A resolved dead end**: the path that works, found after attempts that did not. The failed
    attempts are half the value; they become the "Known pitfalls".
-3. **A correction by the person in charge about a way of working** (not about a fact). The lesson
+3. **A correction by the user about a way of working** (not about a fact). The lesson
    goes into `tasks/lessons.md` anyway; if a skill describes the corrected way, it gets corrected too.
 
 None of the 3: the line is "nothing", and it is the most frequent answer. A one-step goal, an
@@ -36,8 +36,8 @@ answer to a question, an isolated fix have no method to keep.
 | a durable fact (a path, an identifier, a state) | a memory |
 | a trap, a correction | `tasks/lessons.md` |
 | a settled convention that must hold on its own | a gate (`/gate`), if needed a `CLAUDE.md` rule |
-| a decision that belongs to the person in charge | `/decisions` |
-| a result validated by the person in charge or by an external measurement | a register of successes (§ 7) |
+| a decision that belongs to the user | `/decisions` |
+| a result validated by the user or by an external measurement | a register of successes (§ 7) |
 | **a procedure that will be rerun** | **a skill** |
 
 One goal can feed several lines. Only the last one continues here.
@@ -69,7 +69,7 @@ grep -il "<keyword>" .claude/skills/*/SKILL.md .claude/commands/*.md
   it loaded.
 - **Targeted commit, then push**: only the skill's files and the table that names it.
 
-Creating or enriching a skill is reversible and internal: never a decision for the person in charge.
+Creating or enriching a skill is reversible and internal: never a decision for the user.
 
 ## 5 · The report line
 
@@ -96,7 +96,7 @@ know how we worked, not what was recognized as good.
 **A success has proof that does not come from me.** The scale:
 
 - **S1**: succeeded first time, no rework (counted, not written);
-- **S2**: validated by the person in charge, their words dated;
+- **S2**: validated by the user, their words dated;
 - **S3**: validated from outside, a figure above its baseline;
 - **S4**: rerun a 2nd time, the recipe becomes the default.
 

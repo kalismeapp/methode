@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: The common ending of every delivery (application, site, content, internal tool, routine), after the surface work: zero lag on the remote branch, gates rerun, deployment through the surface's own tool, SERVED proof (fingerprint or real call, never "committed" for "live"), probe rerun, register reread and closed with the exact quote of the person in charge, push. Use as soon as a piece of work is ready to ship, before saying "it's live", "it's delivered" or "the decision is closed", and in place of any improvised ending.
+description: The common ending of every delivery (application, site, content, internal tool, routine), after the surface work: zero lag on the remote branch, gates rerun, deployment through the surface's own tool, SERVED proof (fingerprint or real call, never "committed" for "live"), probe rerun, register reread and closed with the exact quote of the user, push. Use as soon as a piece of work is ready to ship, before saying "it's live", "it's delivered" or "the decision is closed", and in place of any improvised ending.
 ---
 
 # /deliver: the common ending, after the surface skill
@@ -21,7 +21,7 @@ them, then holds the 7 checks they have in common. A step that does not apply is
    seen here is fixed before reaching the other sessions. A red is read on evidence; a red that is
    someone else's is reported, not bypassed (`--no-verify` forbidden).
 3. **Deployment**, through the surface's tool and only it. If the surface requires an explicit move
-   from the person in charge, stop here and ask them, with what goes out.
+   from the user, stop here and ask them, with what goes out.
 4. **Served proof**: what the public sees, not what I wrote. Page: fingerprint of the served file
    against that of the local file (`curl -s <url> | md5` against `md5 -q <file>`); API: a real call
    and its response; third-party service: reread through its API after writing; document: the
@@ -34,7 +34,7 @@ them, then holds the 7 checks they have in common. A step that does not apply is
    is the probe that gets fixed before any verdict.
 6. **Register reread, then closed.** Reread the block of each decision touched in `DECISIONS.md` and
    the log of the remote branch: never call a settled decision pending. A decision that the delivery
-   fulfils is closed with the exact sentence of the person in charge and the time; the line of the
+   fulfils is closed with the exact sentence of the user and the time; the line of the
    log of their lasting decisions (a file where they are written with their exact sentence) follows
    if it is one.
 7. **Push**, after the targeted green commit (`git commit -- <paths>`, never `-A`), through the

@@ -1,10 +1,10 @@
 ---
 name: decisions
-description: Keep the register of decisions that fall to the person in charge (DECISIONS.md). With no argument, list the open decisions and re-measure their probes; with an identifier and an answer, apply and close; with "add", open a decision. Use as soon as a decision falls to the person in charge, at the moment it is born, never at the end of a session.
+description: Keep the register of decisions that fall to the user (DECISIONS.md). With no argument, list the open decisions and re-measure their probes; with an identifier and an answer, apply and close; with "add", open a decision. Use as soon as a decision falls to the user, at the moment it is born, never at the end of a session.
 argument-hint: [D-003: answer] | [add <the decision being opened>] | [--probe]
 ---
 
-# /decisions: the single register of what awaits the person in charge
+# /decisions: the single register of what awaits the user
 
 The register is `DECISIONS.md`, at the repository root. The shape of a block is checked with
 `python3 guards/decisions_lint.py DECISIONS.md`. The lint checks the form; the probe runner, the commit
@@ -20,7 +20,7 @@ decision at the moment it is born.
 
 ## What goes in, what does not
 
-Only what requires the person in charge goes in, in three natures:
+Only what requires the user goes in, in three natures:
 
 | nature | what it is |
 |---|---|
@@ -29,7 +29,7 @@ Only what requires the person in charge goes in, in three natures:
 | `event` | nothing to decide, we wait for a dated fact |
 
 **What is within my reach does not go in**: it is work, I do it. What is measurable or doable
-is work; only the irreversible and the external fall to the person in charge. The register is not a
+is work; only the irreversible and the external fall to the user. The register is not a
 shopping list, and the day it becomes one, it stops being read.
 
 ## 🔴 The probe is written and RUN BEFORE opening the block
@@ -39,7 +39,7 @@ write the probe, run it, read what it says, and only then decide whether a decis
 **If the measurement answers, there is no decision, there is work**: I do it and write nothing.
 
 Founding incident, on a past project: a block opened on an observation ("the inconsistency is
-real") with no measurement. The person in charge ruled by giving their inclination; the measurement made AFTER their
+real") with no measurement. The user ruled by giving their inclination; the measurement made AFTER their
 answer said the opposite. They had decided for nothing, on a question that one command settled.
 
 ⚠️ **The sign that must stop me**: a question that starts with "the inconsistency is real", "both
@@ -53,7 +53,7 @@ comparing the fingerprint on both sides showed it was identical, and the approva
 that repaired nothing.
 
 ⚠️ **The converse, harder**: do not use this rule to keep quiet about what truly belongs
-to the person in charge. The test, AFTER the measurement: does the answer still depend on their judgment, their
+to the user. The test, AFTER the measurement: does the answer still depend on their judgment, their
 taste, their money, an irreversible step, an action that is theirs alone? If so, the block gets written, and the
 measurement goes into it as material.
 
@@ -61,7 +61,7 @@ measurement goes into it as material.
 the user will receive is measured over the range since the last distributed binary (`git log
 <distributed ref>..HEAD --stat`, then `git log -S` on the sensitive files), not on the task in
 progress. On a past project, I concluded "no new feature" by looking at a single commit, while the
-version already carried changes never distributed: the person in charge ruled on a false premise.
+version already carried changes never distributed: the user ruled on a false premise.
 
 ## The measurement leaves a trace
 
@@ -89,7 +89,7 @@ measurable exists: last resort, it never closes anything on its own.
   question is settled, not which of its facts is established. A fact that others depend on becomes a
   named field that the probes read.
 - `OPEN: WAKE-UP · …` is reserved for an `event` decision that sleeps until a fact, then asks for the
-  person in charge's word. A `COVERED` does not fit: it closes the block at the moment the question arises.
+  user's word. A `COVERED` does not fit: it closes the block at the moment the question arises.
 
 ## The default, and its limit
 
@@ -119,7 +119,7 @@ the lint requires the field and checks both directions.
 - **measured**: 2026-03-03
 - **verdict**: OPEN: synchronization acceptance not passed (2 red cases)
 
-**The question**: one sentence, posed as the person in charge would read it cold.
+**The question**: one sentence, posed as the user would read it cold.
 
 **What is measured**: the facts, with their source, measured BEFORE writing this block.
 
@@ -139,7 +139,7 @@ irreversible decision carries `default: none`. On closure, `status` becomes `clo
 3. Every decision whose probe returns `COVERED` is **checked on evidence** before being closed: open
    what the proof cites and confirm that it is indeed THEIR question that is covered. If even one is
    disproved, fix its probe BEFORE closing in bulk. Then close with the proof, without presenting them
-   to the person in charge: say how many were closed and by what.
+   to the user: say how many were closed and by what.
 4. One sentence per decision, the closed question first. No narrative.
 
 ## Mode 2 · `D-003: answer`: they decide
@@ -187,4 +187,4 @@ Do this **at the moment the decision is born**, never at the end of a session.
   is not an option, it is a remainder.
 - **Apply a default to an irreversible decision**, whatever its age.
 - **Close on a silent, failing or timed-out probe.** Silence is not a green light.
-- **Ask the person in charge for what I can do myself.** The register is not a shopping list.
+- **Ask the user for what I can do myself.** The register is not a shopping list.

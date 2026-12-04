@@ -1,6 +1,6 @@
 ---
 name: retro-implement
-description: Implement the proposals of a periodic retrospective that the person in charge has just approved, starting by checking the PREMISE of each one against the real code before writing a line, then wiring every guard into the preflight and the gate register. Use whenever the person in charge says "implement the retro proposals", approves a proposal from a retrospective report, or asks to apply the follow-ups of an internal audit.
+description: Implement the proposals of a periodic retrospective that the user has just approved, starting by checking the PREMISE of each one against the real code before writing a line, then wiring every guard into the preflight and the gate register. Use whenever the user says "implement the retro proposals", approves a proposal from a retrospective report, or asks to apply the follow-ups of an internal audit.
 ---
 
 # /retro-implement: a retro proposal is verified before it is implemented
@@ -49,7 +49,7 @@ python3 -c "import json;d=json.load(open('tools/gates.json'));print(len(d['gates
 bash -n tools/preflight.sh
 ```
 
-Pitfall paid for: the preflight identifiers were already taken at several ranks; the first free one
+Pitfall seen: the preflight identifiers were already taken at several ranks; the first free one
 is found by inventory, not by guessing.
 
 And any count declared by a test harness gets its version raised in the same step: without that, a

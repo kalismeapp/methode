@@ -3,53 +3,87 @@
 *[English version](README.md)* · La méthode elle-même (principes, skills, code) est rédigée en anglais ; ce texte en donne la présentation en français.
 
 Un assistant de code peut se tromper avec assurance. Il annonce « c'est fait » sur un fichier qu'il
-n'a pas relu, rend un test vert qui ne pouvait pas échouer, ou tranche à la place de l'humain
-une question qui ne lui appartenait pas. Cette méthode cherche à ce que **chaque affirmation soit prouvée, chaque erreur devienne un
-garde-fou, et chaque décision revienne à celui qui doit la prendre.**
+n'a pas relu, rend un test vert qui ne pouvait pas échouer, ou tranche une question qui ne lui
+appartenait pas. Ce dépôt réunit des règles, des skills et de petits garde-fous qui aident à attraper
+ces erreurs, font de chacune un contrôle, et vous renvoient les vraies décisions.
 
-Elle est née de la construction et de l'exploitation de
-[Kalisme](https://kalisme.com/?via=github), une application iOS et Android, et elle est mise ici à la disposition de tous, gratuitement. Rien du projet
-lui-même ne s'y trouve : seulement la manière de travailler, réécrite pour s'appliquer à
+Il est né de la construction et de l'exploitation de [Kalisme](https://kalisme.com), une
+application iOS et Android, et il est partagé ici. Rien du
+projet lui-même ne s'y trouve : seulement la manière de travailler, réécrite pour s'appliquer à
 n'importe quel projet.
+
+## Commencer ici : trois gestes
+
+1. **Trouver lesquels de vos contrôles sont aveugles.** Copier `guards/gate_selftest.py`, décrire
+   vos contrôles existants dans `tools/gates.json` (format : [`guards/gates.example.json`](guards/gates.example.json)),
+   puis lancer `python3 gate_selftest.py tools/gates.json`. Chaque contrôle tourne sur une copie
+   propre, puis sur une copie où l'on a injecté le défaut qu'il prétend attraper. Un contrôle qui
+   reste vert est aveugle.
+2. **Coller une règle dans votre `CLAUDE.md` :** « Écrit, commité, poussé et en ligne sont quatre
+   états différents. Avant d'en annoncer un, le prouver par une commande (`grep`, `git log`,
+   `git status`, la page servie). »
+3. **Si plusieurs sessions partagent un même dossier de travail**, brancher
+   [`guards/collision_probe.py`](guards/collision_probe.py) en hook `PreToolUse`, et commiter par
+   `git commit -- <chemins>`, jamais `git add -A`.
+
+Tout le reste est facultatif et peut venir plus tard.
+
+## Ce que ça attrape
+
+Un projet a deux contrôles : l'un pour les affichages de débogage oubliés, l'autre pour les
+marqueurs TODO oubliés. Les deux sont verts. La contre-épreuve injecte le défaut que chacun
+prétend attraper :
+
+```
+$ python3 guards/gate_selftest.py tools/gates.json
+[healthy] no_print: red on the injected defect
+[blind] no_todo: green despite the injected defect
+```
+
+Le second contrôle était `grep -rn "TODO" src/ | grep -v "src/"` : le filtre retire chaque ligne
+trouvée, il ne pouvait donc jamais échouer. Il était vert depuis le premier jour, et personne ne
+l'aurait regardé.
 
 ## Les sept mécanismes
 
 1. **Vérifier avant d'affirmer.** Toute affirmation se prouve par une commande, y compris le
-   compte rendu de l'assistant lui-même : « écrit », « commité », « poussé » et « en ligne » sont quatre états,
-   chacun avec sa preuve.
-2. **Des gates qui ont fait la preuve qu'ils savent échouer.** Un contrôle automatique n'est
-   accepté qu'après sa contre-épreuve : on injecte le défaut, il doit passer au rouge. Chaque
-   gate déclare ce qu'il ne couvre pas.
-3. **Chaque correction devient une leçon, chaque leçon qui revient devient un gate.** Les
+   compte rendu de l'assistant lui-même.
+2. **Des contrôles qui ont fait la preuve qu'ils savent échouer.** Un contrôle n'est accepté
+   qu'après sa contre-épreuve : on injecte le défaut, il doit passer au rouge. Chaque contrôle
+   déclare ce qu'il ne couvre pas.
+3. **Chaque correction devient une leçon, chaque leçon qui revient devient un contrôle.** Les
    leçons sont datées, rangées par thème, et lues par domaine plutôt qu'en entier.
-4. **Un registre de décisions.** Ce que l'assistant peut mesurer ou faire est du travail ; seuls
-   l'irréversible et l'externe reviennent au responsable, par écrit, avec une sonde, une
-   recommandation, et un défaut daté quand la décision est réversible.
+4. **Un registre de décisions.** Ce que l'assistant peut mesurer ou faire est du travail. Seuls
+   l'irréversible et l'externe vous reviennent, par écrit, avec une sonde, une recommandation, et
+   un défaut daté quand la décision est réversible.
 5. **Une restitution de forme constante.** À l'objectif atteint, toujours trois sections : ce
-   qui est fait et où c'est arrivé, ce qu'il reste et qui le tient, ce qu'il faut trancher.
-6. **Capitaliser, et lever les yeux.** Chaque objectif atteint pose deux questions : une
-   méthode réutilisable est-elle née (et devient-elle une skill) ? Qu'y a-t-il au-delà de la
-   demande que le responsable ne voit pas encore (le rôle du « Second ») ?
-7. **Plusieurs sessions, un seul dépôt.** Sonde de collision avant chaque chantier, commits
-   ciblés, jamais d'action sur ce qu'une autre session tient.
+   qui est fait et où c'est arrivé, ce qu'il reste et qui le tient, ce que vous devez trancher.
+6. **Capitaliser, et regarder au-delà de la tâche.** Une méthode réutilisable est-elle née, et
+   doit-elle devenir une skill ? Et que dit la demande sans le dire : l'argent, l'échéance, l'idée
+   à peine formulée, l'outil que personne n'a utilisé ? Un petit hook (`guards/second_radar.py`)
+   repère ces signaux dans vos messages et le rappelle à l'assistant ; la skill s'appelle « le
+   Second ».
+7. **Plusieurs sessions, un seul dépôt.** Un registre des fichiers réservés qui refuse la
+   modification d'un fichier tenu par une autre session (modifications faites par les outils
+   d'édition de Claude Code), des commits ciblés, une file de push
+   pour que les sessions d'une même branche poussent chacune à son tour, et aucune action sur ce
+   qu'une autre session tient.
 
-Le **responsable**, dans tout le dépôt, est la personne qui dirige le projet et à qui
-reviennent les décisions. Les fichiers destinés à l'assistant parlent à la première
-personne (« je ») et s'adressent au responsable (« tu »).
-
-Le détail, et le pourquoi de chacun : [`method/PRINCIPLES.md`](method/PRINCIPLES.md).
+Les fichiers destinés à l'assistant parlent à la première personne (« I ») et vous désignent
+comme « the user ». Le détail, et le pourquoi de chaque règle :
+[`method/PRINCIPLES.md`](method/PRINCIPLES.md).
 
 ## Ce que contient le dépôt
 
 | Dossier | Contenu |
 |---|---|
 | [`method/`](method/) | Les principes, classés par mécanisme |
-| [`template/CLAUDE.md`](template/CLAUDE.md) | Un `CLAUDE.md` de départ, avec les règles d'or rendues génériques |
+| [`template/CLAUDE.md`](template/CLAUDE.md) | Un `CLAUDE.md` de départ, avec les règles de base rendues génériques |
 | [`skills/`](skills/) | Les skills de la méthode, prêtes à copier dans `.claude/skills/` |
-| [`guards/`](guards/) | Le code des garde-fous : contre-épreuve des gates, lint du registre de décisions et des leçons, hook qui refuse une restitution incomplète |
+| [`guards/`](guards/) | Le code : contre-épreuve des contrôles, sonde de collision, file de push, radar du Second, lint du registre de décisions et des leçons, hook qui refuse une restitution incomplète |
 | [`registers/`](registers/) | Les modèles de registres : décisions, leçons, routines |
 
-## Démarrer
+## L'installation complète
 
 1. Copier `template/CLAUDE.md` à la racine du projet, et l'adapter : il est fait pour être
    raccourci, pas complété.
@@ -57,33 +91,31 @@ Le détail, et le pourquoi de chacun : [`method/PRINCIPLES.md`](method/PRINCIPLE
    `capitalize`.
 3. Créer `tasks/lessons.md`, `tasks/lessons_INDEX.md` et `DECISIONS.md` à partir de
    `registers/`.
-4. Brancher les garde-fous : copier `guards/` à la racine et
-   `guards/gates.example.json` vers `tools/gates.json`, puis suivre
-   [`guards/README.md`](guards/README.md).
+4. Brancher les garde-fous : copier `guards/` à la racine et `guards/gates.example.json` vers
+   `tools/gates.json`, puis suivre [`guards/README.md`](guards/README.md).
 
-Le hook de compte rendu reconnaît les titres anglais (« What I did », « What remains ») : un compte rendu rédigé en français n'est donc pas contrôlé tant que `guards/hook_stop_report.py` n'est pas adapté.
+Le hook de compte rendu et le radar du Second reconnaissent des mots anglais : pour une
+restitution ou des messages en français, adapter `guards/hook_stop_report.py` et le lexique de
+`guards/second_radar.py`.
 
-La méthode ne se règle pas en une fois. Elle grandit d'une correction à la suivante, et c'est
-précisément le but : chaque erreur corrigée devient une règle écrite.
+La méthode ne se règle pas en une fois. Elle grandit d'une correction à la suivante : chaque
+erreur corrigée devient une règle écrite.
 
 ## Ce que ce dépôt n'est pas
 
 Ce n'est ni un produit, ni un service, ni un conseil. Les fichiers sont fournis tels quels,
-sans garantie d'aucune sorte. Ils décrivent une manière de travailler qui a tenu sur un
-projet ; ils demandent à être adaptés au vôtre.
-
-## Mises à jour
-
-Le dépôt est mis à jour quand la méthode évolue. Chaque version est relue avant d'être
-publiée.
+sans garantie d'aucune sorte. Ils décrivent une manière de travailler qui a tenu sur un projet,
+mené par une seule personne avec plusieurs sessions en parallèle ; une équipe devra adapter le
+registre et la forme de la restitution.
 
 ## Licences et marque
 
-- Le code (`guards/` et les scripts Python de `skills/`) est sous licence [MIT](LICENSE).
-- Les textes (méthode, skills, modèles) sont sous licence
-  [Creative Commons Attribution 4.0](LICENSE-docs) : vous pouvez les reprendre, les adapter
-  et les diffuser, y compris commercialement, à condition de citer l'auteur et d'indiquer
-  vos modifications.
-- Auteur : Hakan Kaynar.
-- **Kalisme** est une marque enregistrée en Suisse. Aucune des deux licences n'accorde de
-  droit sur ce nom : il ne peut pas servir à nommer un projet dérivé.
+- Le code (`guards/` et les scripts Python de `skills/`) : [MIT](LICENSE).
+- Les textes (méthode, skills, modèles) : [Creative Commons Attribution 4.0](LICENSE-docs). Vous
+  pouvez les reprendre, les adapter et les diffuser, y compris commercialement, à condition de
+  citer l'auteur et d'indiquer vos modifications.
+- Auteur : Hakan Kaynar. Les modifications sont listées dans l'historique des commits.
+- **Kalisme** est une marque enregistrée en Suisse ; aucune des deux licences n'accorde de droit
+  sur ce nom.
+- Claude et Claude Code sont des marques d'Anthropic. Ce dépôt est indépendant : il n'est ni
+  affilié à Anthropic, ni approuvé par elle.

@@ -1,7 +1,9 @@
 # Guards
 
-Four small Python 3 scripts, no dependencies, for working with Claude Code without
-trusting an unverified green. MIT license. All of them are read-only on the project.
+Seven small Python 3 scripts, no dependencies, for working with Claude Code without
+trusting an unverified green. MIT license. None of them modifies the project's files:
+`collision_probe.py` writes its claims inside `.git/`, `second_radar.py` writes its log
+in your home folder, `push_queue.py` pushes only when you run it.
 
 ## The guards
 
@@ -19,8 +21,29 @@ trusting an unverified green. MIT license. All of them are read-only on the proj
 - `hook_stop_report.py`: Stop hook. A report (a section heading "What I did" or
   "What remains") without the lines "Capitalization:" and "The Second:", or whose
   "The Second:" line admits a finding "not handled", is refused.
+- `collision_probe.py`: several sessions, one working tree. As a `PreToolUse` hook, a
+  session that writes a file claims it; another session that tries to write the same
+  file is refused while that file still has uncommitted changes. `check [session]`
+  lists every modified file with the session that holds it; `mine <session>` gives the
+  paths to pass to `git commit -- <paths>`; `release <session>` drops the claims after
+  the commit. Claims expire after `CLAIM_TTL_MINUTES` (default 120) without a write.
+  It only sees writes made through Claude Code's editing tools, and only protects files
+  that git shows (tracked or untracked), not ignored ones.
+- `second_radar.py`: a `UserPromptSubmit` hook that spots signals in the user's message
+  (money, deadline, budding idea, a question the assistant should have anticipated,
+  approval) and reminds the assistant to deal with them; as a `SessionStart` hook, it
+  replays the signals of the last 7 days for the same project. Its log, private to you
+  and outside the repository, keeps an excerpt of each flagged message: read the
+  script's header before using it. Replace the lexicon with your own words in
+  `guards/second_radar.json`. It is lexical: a stake worded differently is missed.
+- `push_queue.py`: a shared push queue for parallel sessions on one branch: the preflight
+  runs outside the lock, in parallel, on the exact commit that will leave; under the lock,
+  the push is re-checked only if the remote moved on our files or a local commit was added
+  after the preflight. Every wait is logged. No hook to wire: run
+  `PUSH_QUEUE_PREFLIGHT="<your check>" python3 guards/push_queue.py push`; the matching
+  pre-push example is in `skills/push-queue/SKILL.md`.
 
-## Wiring the hook (`.claude/settings.json`)
+## Wiring the hooks (`.claude/settings.json`)
 
 ```json
 {
@@ -28,12 +51,29 @@ trusting an unverified green. MIT license. All of them are read-only on the proj
     "Stop": [
       { "hooks": [ { "type": "command",
           "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/hook_stop_report.py\"" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [ { "type": "command",
+          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/collision_probe.py\" hook" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command",
+          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/second_radar.py\" message" } ] }
+    ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command",
+          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/second_radar.py\" session" } ] }
     ]
   }
 }
 ```
 
-The hook reads `last_assistant_message` on stdin, or failing that the last message of
+Keep only the hooks you use. The collision probe only sees writes made through Claude
+Code's editing tools: a file written by a shell command shows up in `check` as
+"Modified, claimed by nobody".
+
+The Stop hook (`hook_stop_report.py`) reads `last_assistant_message` on stdin, or failing that the last message of
 `transcript_path`. It blocks only once (`stop_hook_active`).
 
 ## Preflight

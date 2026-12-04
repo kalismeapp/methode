@@ -1,11 +1,11 @@
 ---
 name: session-cleanup
-description: Clean up finished Claude sessions and their worktrees (working folders under .claude/worktrees/) without breaking anything and without asking, through 3 measurements and then archiving the session, which is reversible. Use when disk or a backup is growing, when an inventory shows clean worktrees that are already merged, when the sidebar overflows with finished sessions, or before telling the person in charge "N worktrees remain".
+description: Clean up finished Claude sessions and their worktrees (working folders under .claude/worktrees/) without breaking anything and without asking, through 3 measurements and then archiving the session, which is reversible. Use when disk or a backup is growing, when an inventory shows clean worktrees that are already merged, when the sidebar overflows with finished sessions, or before telling the user "N worktrees remain".
 ---
 
 # /session-cleanup: a finished worktree is put away through its session, without asking
 
-I once submitted to the person in charge a cleanup whose lack of risk I had already measured; it was
+I once submitted to the user a cleanup whose lack of risk I had already measured; it was
 work, not a decision. It gets done, then reported in one line.
 
 ## Why the folder is not removed through git
@@ -14,7 +14,7 @@ Each worktree is the folder of a sidebar session (observed in 2026, to be rechec
 remove` leaves a session pointing at nothing. The clean move is to **archive the session**: it goes
 to the archived ones, reopens in one click, and the application recycles the folder itself. ⛔ Never
 delete the session, never abandon a worktree that is kept, never `git worktree remove` or `rm -rf`
-on a folder held by a session: these moves happen only on the request of the person in charge.
+on a folder held by a session: these moves happen only on the request of the user.
 
 ## The 3 measurements, all green, otherwise the session stays
 
@@ -30,7 +30,7 @@ List the non-archived sessions, `git worktree list`, the disk usage. Then, per w
    If `--is-ancestor` fails, that is not yet "not merged": some branches show commits absent from
    origin but already taken over under another hash. `git cherry origin/<integration branch>
    <branch>`: no `+` line, the content is already there. A `+` line is real unmerged work: the
-   session stays, and the branch is named to the person in charge.
+   session stays, and the branch is named to the user.
 2. **No process inside.** `lsof -a -d cwd -Fpn 2>/dev/null | grep -F <worktree>` empty, and no
    render, build or server launched from this folder.
 3. **No pending turn.** The session is not running, is not waiting for an answer from the person in

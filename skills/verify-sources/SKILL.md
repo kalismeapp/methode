@@ -5,8 +5,8 @@ description: Verify at the source the research claims of a text meant for public
 
 # /verify-sources: one false reference ruins a whole page
 
-On the original project, a public text cited research work without verified sources. Some passages
-claimed a confirmation that the research did not give.
+A public text that cites research can claim a confirmation the research does not give. One
+unchecked reference is enough to discredit the whole page.
 
 ## The procedure, in this order
 
@@ -26,7 +26,7 @@ claimed a confirmation that the research did not give.
    year). A mismatch is corrected in the citation, never ignored.
 4. **Write the table** by hand: the synthesis and the wordings to decide first, the generated detail
    in an appendix, the raw data alongside.
-5. **The published text belongs only to the person in charge**: any correction that one of their
+5. **The published text belongs only to the user**: any correction that one of their
    decisions does not already cover goes to the register (`/decisions`), irreversible, with no
    default.
 
