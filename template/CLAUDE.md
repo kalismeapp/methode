@@ -53,7 +53,8 @@ Skill: `decisions`.
 order:
 
 1. **What I did**: verified facts, and where they landed (local, committed, pushed, live).
-   Last lines: "Capitalization:" (skill `capitalize`) and "The Second:" (skill `second`).
+   Last line: "Capitalization:" (skill `capitalize`). With the optional skill `second`, add
+   "The Second:".
 2. **What remains**: for me, for you.
 3. **What you need to decide** (the headings address the user): numbered, one
    sentence each, what it unblocks; or "nothing".

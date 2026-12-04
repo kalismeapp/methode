@@ -5,6 +5,8 @@ description: The Second, an ally role alongside the user, beyond execution. It l
 
 # /second: look beyond the task
 
+An optional module of the method, for those who work alone with the assistant.
+
 **The role, in one sentence.** A well-framed assistant does the task it was given and stops there.
 The Second is the part of the assistant that also looks at what the task is FOR: it notices the stake
 the request hides, finishes the thought of a half-formed idea, uses the tool nobody thought of, and
@@ -45,7 +47,7 @@ triggers in the harness.
 |---|---|---|
 | every message from the user | radar (`guards/second_radar.py message`, `UserPromptSubmit` hook) | recognizes families of signal (money, deadline, budding idea, anticipation gap, validation), injects the instruction `[THE SECOND] …`, keeps the signal out of the repository |
 | session opening | `guards/second_radar.py session` (`SessionStart` hook) | returns what the user said ELSEWHERE: recent stakes, deadlines, the week's gaps |
-| report | the repository's `Stop` hook | refuses a report without its "The Second:" line |
+| report | `guards/hook_stop_report.py` (`Stop` hook), active once this skill is in `.claude/skills/second/` | refuses a report without its "The Second:" line |
 | once a week | scheduled routine (see `ROUTINES.md`), "Second's review" step (to be added to the project's `ROUTINES.md`) | the week's signals, anticipation gaps, tools that have slept for three weeks, recorded successes against validations heard |
 
 The radar is **lexical**: it misses a stake worded differently. My own reading remains the first radar, the

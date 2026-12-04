@@ -70,11 +70,8 @@ tel que la contre-épreuve l'a lu ; la commande corrigée est `! grep -rn TODO s
    un défaut daté quand la décision est réversible.
 5. **Une restitution de forme constante.** À l'objectif atteint, toujours trois sections : ce
    qui est fait et où c'est arrivé, ce qu'il reste et qui le tient, ce que vous devez trancher.
-6. **Capitaliser, et regarder au-delà de la tâche.** Une méthode réutilisable est-elle née, et
-   doit-elle devenir une skill ? Et que dit la demande sans le dire : l'argent, l'échéance, l'idée
-   à peine formulée, l'outil que personne n'a utilisé ? Un petit hook (`guards/second_radar.py`)
-   repère ces signaux dans vos messages et le rappelle à l'assistant ; la skill s'appelle « le
-   Second ».
+6. **Capitaliser.** À l'objectif atteint, une méthode réutilisable est-elle née, et doit-elle
+   devenir une skill ?
 7. **Plusieurs sessions, un seul dépôt.** Un registre des fichiers réservés qui refuse la
    modification d'un fichier tenu par une autre session (modifications faites par les outils
    d'édition de Claude Code), des commits ciblés, une file de push
@@ -92,7 +89,7 @@ comme « the user ». Le détail, et le pourquoi de chaque règle :
 | [`method/`](method/) | Les principes, classés par mécanisme |
 | [`template/CLAUDE.md`](template/CLAUDE.md) | Un `CLAUDE.md` de départ, avec les règles de base rendues génériques |
 | [`skills/`](skills/) | Les skills de la méthode, prêtes à copier dans `.claude/skills/` |
-| [`guards/`](guards/) | Le code : contre-épreuve des contrôles, sonde de collision, file de push, radar du Second, lint du registre de décisions et des leçons, hook qui refuse une restitution incomplète |
+| [`guards/`](guards/) | Le code : contre-épreuve des contrôles, sonde de collision, file de push, lint du registre de décisions et des leçons, hook qui refuse une restitution incomplète |
 | [`registers/`](registers/) | Les modèles de registres : décisions, leçons, routines |
 
 ## L'installation complète
@@ -106,9 +103,12 @@ comme « the user ». Le détail, et le pourquoi de chaque règle :
 4. Brancher les garde-fous : copier `guards/` à la racine et `guards/gates.example.json` vers
    `tools/gates.json`, puis suivre [`guards/README.md`](guards/README.md).
 
-Le hook de compte rendu et le radar du Second reconnaissent des mots anglais : pour une
-restitution ou des messages en français, adapter `guards/hook_stop_report.py` et le lexique de
-`guards/second_radar.py`.
+Le hook de compte rendu reconnaît des titres anglais : pour une restitution en français,
+adapter `guards/hook_stop_report.py`.
+
+Facultatif, pour qui travaille seul : un rôle d'allié qui regarde aussi ce que la demande ne dit
+pas (l'argent, une échéance, une idée à peine formulée). C'est la skill `second` et un petit
+hook ; voir [`guards/README.md`](guards/README.md#optional-the-second).
 
 La méthode ne se règle pas en une fois. Elle grandit d'une correction à la suivante : chaque
 erreur corrigée devient une règle écrite.

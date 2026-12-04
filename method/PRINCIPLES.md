@@ -87,8 +87,8 @@ wish, so each one says how it is verified.
   landed), What remains (and who holds it), What you need to decide (the headings address the
   user). A constant shape can be skimmed; a narrative gets read, or does not get
   read.
-- **The first section ends with two lines**: "Capitalization:" (did a reusable method emerge?)
-  and "The Second:" (what I saw beyond the request).
+- **The first section ends with the line "Capitalization:"** (did a reusable method emerge?);
+  with the optional Second, also "The Second:" (what I saw beyond the request).
 - **A command given to the user is a deliverable**: it is dry-run before being
   given, paths and arguments included, nothing left to fill in.
 - **An honest finding does not clear the debt, it names it.**

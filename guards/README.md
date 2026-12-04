@@ -1,6 +1,6 @@
 # Guards
 
-Seven small Python 3 scripts, no dependencies, for working with Claude Code without
+Seven small Python 3 scripts (one of them optional), no dependencies, for working with Claude Code without
 trusting an unverified green. MIT license. None of them modifies the project's files:
 `collision_probe.py` writes its claims inside `.git/`, `second_radar.py` writes its log
 in your home folder, `push_queue.py` pushes only when you run it.
@@ -19,8 +19,9 @@ in your home folder, `push_queue.py` pushes only when you run it.
 - `lessons_lint.py [tasks/lessons.md]`: every lesson follows
   `[YYYY-MM-DD] | what went wrong | rule` and is filed under a `## ` heading.
 - `hook_stop_report.py`: Stop hook. A report (a section heading "What I did" or
-  "What remains") without the lines "Capitalization:" and "The Second:", or whose
-  "The Second:" line admits a finding "not handled", is refused.
+  "What remains") without the line "Capitalization:" is refused. In a project that
+  installed the Second (below), the line "The Second:" is required too, and may not
+  admit a finding "not handled".
 - `collision_probe.py`: several sessions, one working tree. As a `PreToolUse` hook, a
   session that writes a file claims it; another session that tries to write the same
   file is refused while that file still has uncommitted changes. `check [session]`
@@ -29,13 +30,6 @@ in your home folder, `push_queue.py` pushes only when you run it.
   the commit. Claims expire after `CLAIM_TTL_MINUTES` (default 120) without a write.
   It only sees writes made through Claude Code's editing tools, and only protects files
   that git shows (tracked or untracked), not ignored ones.
-- `second_radar.py`: a `UserPromptSubmit` hook that spots signals in the user's message
-  (money, deadline, budding idea, a question the assistant should have anticipated,
-  approval) and reminds the assistant to deal with them; as a `SessionStart` hook, it
-  replays the signals of the last 7 days for the same project. Its log, private to you
-  and outside the repository, keeps an excerpt of each flagged message: read the
-  script's header before using it. Replace the lexicon with your own words in
-  `guards/second_radar.json`. It is lexical: a stake worded differently is missed.
 - `push_queue.py`: a shared push queue for parallel sessions on one branch: the preflight
   runs outside the lock, in parallel, on the exact commit that will leave; under the lock,
   the push is re-checked only if the remote moved on our files or a local commit was added
@@ -56,14 +50,6 @@ in your home folder, `push_queue.py` pushes only when you run it.
       { "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [ { "type": "command",
           "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/collision_probe.py\" hook" } ] }
-    ],
-    "UserPromptSubmit": [
-      { "hooks": [ { "type": "command",
-          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/second_radar.py\" message" } ] }
-    ],
-    "SessionStart": [
-      { "hooks": [ { "type": "command",
-          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/second_radar.py\" session" } ] }
     ]
   }
 }
@@ -99,3 +85,33 @@ counter-test.
 The guards read form, not truth: a probe or a recommendation that is present but
 wrong passes. `gate_selftest.py` copies the whole repository (excluding `.git`, `node_modules`, `__pycache__` and `.venv`): keep the
 repository light. Exit code 2 means the register is unreadable. An injection at the end of a file only proves a defect of that kind.
+
+## Optional: the Second
+
+For those who work alone with the assistant. The Second is an ally role: beyond the task, it
+looks at what the request does not say (the money, a deadline, a half-formed idea, a tool
+nobody used) and deals with it or brings it up. It is opinionated and worth trying only if
+that is what you miss. To install it:
+
+1. Copy `skills/second/` into `.claude/skills/second/`. From then on, `hook_stop_report.py`
+   also requires the line "The Second:" in each report.
+2. Optionally, wire `second_radar.py`. As a `UserPromptSubmit` hook it spots signals in the
+   user's message (money, deadline, budding idea, a question the assistant should have
+   anticipated, approval) and reminds the assistant to deal with them; as a `SessionStart`
+   hook it replays the signals of the last 7 days for the same project. Its log, private to
+   you and outside the repository, keeps an excerpt of each flagged message: read the
+   script's header before using it. To use your own words, create
+   `guards/second_radar.json` (same keys as the built-in lexicon). It is lexical: a stake worded differently is missed, and an
+   everyday word can trigger it. Add these two keys inside the `hooks` object of
+   `.claude/settings.json`:
+
+```json
+"UserPromptSubmit": [
+  { "hooks": [ { "type": "command",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/second_radar.py\" message" } ] }
+],
+"SessionStart": [
+  { "hooks": [ { "type": "command",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/second_radar.py\" session" } ] }
+]
+```

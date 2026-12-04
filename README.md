@@ -64,10 +64,8 @@ the fixed command is `! grep -rn TODO src/`:
    default when the decision is reversible.
 5. **A fixed shape for reporting.** When a goal is reached, always three sections: what was
    done and where it landed, what remains and who holds it, what you need to decide.
-6. **Capitalize, and look beyond the task.** Did a reusable method emerge, and should it become
-   a skill? And what does the request not say: the money, the deadline, the half-formed idea, the
-   tool nobody used? A small hook (`guards/second_radar.py`) hears those signals in your messages
-   and reminds the assistant; the skill is called "the Second".
+6. **Capitalize.** When a goal is reached, did a reusable method emerge, and should it become a
+   skill?
 7. **Many sessions, one repository.** A claims register that refuses an edit to a file another
    session holds (edits made through Claude Code's editing tools), targeted commits, a push queue
    so that sessions on one branch push in turn, and no action on what another session holds.
@@ -82,7 +80,7 @@ The details, and the reason behind each rule: [`method/PRINCIPLES.md`](method/PR
 | [`method/`](method/) | The principles, grouped by mechanism |
 | [`template/CLAUDE.md`](template/CLAUDE.md) | A starting `CLAUDE.md`, with the core rules made generic |
 | [`skills/`](skills/) | The skills of the method, ready to copy into `.claude/skills/` |
-| [`guards/`](guards/) | The code: check self-test, collision probe, push queue, the Second's radar, linters for the decision register and the lessons, a hook that refuses an incomplete report |
+| [`guards/`](guards/) | The code: check self-test, collision probe, push queue, linters for the decision register and the lessons, a hook that refuses an incomplete report |
 | [`registers/`](registers/) | Templates for the registers: decisions, lessons, routines |
 
 ## The full setup
@@ -94,6 +92,10 @@ The details, and the reason behind each rule: [`method/PRINCIPLES.md`](method/PR
 3. Create `tasks/lessons.md`, `tasks/lessons_INDEX.md` and `DECISIONS.md` from `registers/`.
 4. Wire up the guards: copy `guards/` to the root, copy `guards/gates.example.json` to
    `tools/gates.json`, then follow [`guards/README.md`](guards/README.md).
+
+Optional, for those who work alone: an ally role that also looks at what the request does not say
+(money, a deadline, a half-formed idea). It is the skill `second` and a small hook; see
+[`guards/README.md`](guards/README.md#optional-the-second).
 
 The method is not set up in one go. It grows from one correction to the next: every corrected
 mistake becomes a written rule.
