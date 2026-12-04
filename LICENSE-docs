@@ -1,0 +1,19 @@
+Copyright (c) 2026 Hakan Kaynar
+
+The texts of this repository (method/, template/, skills/, registers/, README
+files, and any other non-code file) are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:         https://creativecommons.org/licenses/by/4.0/
+
+You are free to share and adapt the material for any purpose, even
+commercially, provided you give appropriate credit (author: Hakan Kaynar,
+source: this repository), provide a link to the license, and indicate if
+changes were made.
+
+All files under guards/ and the .py scripts under skills/ are not covered by
+this license: they are licensed under the MIT License (see LICENSE).
+
+This license grants no right to the trademark "Kalisme", which is registered
+in Switzerland.

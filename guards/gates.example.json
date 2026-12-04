@@ -1,0 +1,24 @@
+{
+  "gates": [
+    {
+      "name": "decisions_lint",
+      "command": ["python3", "guards/decisions_lint.py", "DECISIONS.md"],
+      "covers": "the form of open decision blocks (required fields, dated or absent default)",
+      "does_not_cover": "the relevance of the probe or the truth of the recommendation",
+      "counter_test": {
+        "file": "DECISIONS.md",
+        "injection": "\n## D-009 · Faulty block\n\n- **status**: open\n"
+      }
+    },
+    {
+      "name": "lessons_lint",
+      "command": ["python3", "guards/lessons_lint.py", "tasks/lessons.md"],
+      "covers": "the format of each lesson and its filing under a heading",
+      "does_not_cover": "the quality of the chosen heading or the correctness of the rule",
+      "counter_test": {
+        "file": "tasks/lessons.md",
+        "injection": "\n[2026-1-1] | badly dated lesson | no zero padding\n"
+      }
+    }
+  ]
+}

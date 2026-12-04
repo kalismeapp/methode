@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Claude Code Stop hook: a report hands control back with its two lines.
+
+The harness sends JSON on stdin (session_id, transcript_path,
+stop_hook_active, and depending on the version last_assistant_message). To
+block the stop, the hook writes {"decision": "block", "reason": "..."} on
+stdout and exits 0; to let it through, it writes nothing.
+
+Arming: the last assistant message carries a section HEADING "What I did" or
+"What remains" (at the start of a line, after #, ** or a number; the same
+phrase inside a paragraph arms nothing). It then blocks if either of the lines
+"Capitalization:" and "The Second:" is missing, or if the "The Second:" line
+admits a finding without action ("not handled", "not addressed", "to be handled").
+The stop_hook_active flag breaks the loop on the second stop. MIT license.
+"""
+import json
+import re
+import sys
+
+REPORT = re.compile(
+    r"^[ \t>]*(?:#+[ \t]*|\*\*|\d+[.)][ \t]*)*(?:\*\*)?[ \t]*(?:what i did|what remains)",
+    re.I | re.M)
+CAPITALIZATION = re.compile(r"capitalization[\s*_]*:", re.I)
+SECOND = re.compile(r"the second[\s*_]*:", re.I)
+ADMISSION = re.compile(r"the second[\s*_]*:[^\n]*\b(?:not handled|not addressed|to be handled)", re.I)
+
+
+def last_message(path):
+    """Text of the last assistant message in a JSONL transcript."""
+    text = ""
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                m = e.get("message") if isinstance(e, dict) else None
+                if e.get("type") != "assistant" or not isinstance(m, dict):
+                    continue
+                c = m.get("content")
+                if isinstance(c, str):
+                    t = c
+                else:
+                    t = "\n".join(b.get("text", "") for b in c or []
+                                  if isinstance(b, dict) and b.get("type") == "text")
+                if t.strip():
+                    text = t
+    except OSError:
+        pass
+    return text
+
+
+def missing(message):
+    """Lines absent from a report; empty list if nothing to reproach."""
+    if not REPORT.search(message):
+        return []
+    absent = [f'the "{name}" line' for name, pattern in (("Capitalization:", CAPITALIZATION),
+                                                          ("The Second:", SECOND))
+              if not pattern.search(message)]
+    if ADMISSION.search(message):
+        absent.append('the action behind "The Second:" (a finding "not handled" is not a report)')
+    return absent
+
+
+def main():
+    try:
+        payload = json.load(sys.stdin)
+    except ValueError:
+        return 0  # unreadable payload: do not block
+    if payload.get("stop_hook_active"):
+        return 0
+    message = (payload.get("last_assistant_message")
+               or last_message(payload.get("transcript_path") or ""))
+    absent = missing(message)
+    if absent:
+        reason = ("Incomplete report: "
+                  + " and ".join(absent)
+                  + " missing. Complete only this point, without rewriting the report.")
+        print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
