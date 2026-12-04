@@ -44,6 +44,18 @@ Le second contrôle était `grep -rn "TODO" src/ | grep -v "src/"` : le filtre r
 trouvée, il ne pouvait donc jamais échouer. Il était vert depuis le premier jour, et personne ne
 l'aurait regardé.
 
+Chaque contrôle se décrit une fois, avec le défaut qui doit le faire passer au rouge (ajouté en
+fin de fichier avant de rejouer le contrôle sur une copie). Voici le contrôle aveugle ci-dessus,
+tel que la contre-épreuve l'a lu ; la commande corrigée est `! grep -rn TODO src/` :
+
+```json
+{ "name": "no_todo",
+  "command": ["sh", "-c", "! grep -rn TODO src/ | grep -v src/"],
+  "covers": "TODO markers left in src/",
+  "does_not_cover": "markers spelled differently (FIXME, XXX)",
+  "counter_test": { "file": "src/app.py", "injection": "\n# TODO remove\n" } }
+```
+
 ## Les sept mécanismes
 
 1. **Vérifier avant d'affirmer.** Toute affirmation se prouve par une commande, y compris le
@@ -105,8 +117,10 @@ erreur corrigée devient une règle écrite.
 
 Ce n'est ni un produit, ni un service, ni un conseil. Les fichiers sont fournis tels quels,
 sans garantie d'aucune sorte. Ils décrivent une manière de travailler qui a tenu sur un projet,
-mené par une seule personne avec plusieurs sessions en parallèle ; une équipe devra adapter le
-registre et la forme de la restitution.
+mené par une seule personne avec plusieurs sessions en parallèle dans un même dossier de travail,
+sur une seule machine ; une équipe devra adapter le registre et la forme de la restitution. Si
+chaque session a son propre worktree, la sonde de collision compte moins ; la file de push reste
+utile aux sessions qui partagent une branche.
 
 ## Licences et marque
 

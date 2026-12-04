@@ -39,6 +39,18 @@ $ python3 guards/gate_selftest.py tools/gates.json
 The second check was `grep -rn "TODO" src/ | grep -v "src/"`: the filter removes every line it
 finds, so it could never fail. It had been green from day one, and nobody would have looked at it.
 
+Each check is described once, with the defect that must turn it red (appended to the end of the
+file before the check is rerun on a copy). Here is the blind check above, as the self-test read it;
+the fixed command is `! grep -rn TODO src/`:
+
+```json
+{ "name": "no_todo",
+  "command": ["sh", "-c", "! grep -rn TODO src/ | grep -v src/"],
+  "covers": "TODO markers left in src/",
+  "does_not_cover": "markers spelled differently (FIXME, XXX)",
+  "counter_test": { "file": "src/app.py", "injection": "\n# TODO remove\n" } }
+```
+
 ## The seven mechanisms
 
 1. **Verify before you claim.** Every statement is backed by a command, the assistant's own
@@ -90,7 +102,9 @@ mistake becomes a written rule.
 
 It is not a product, a service or advice. The files are provided as is, without warranty of
 any kind. They describe a way of working that held up on one project, run by one person with
-several parallel sessions; a team will need to adapt the register and the report shape.
+several parallel sessions in one working tree on one machine; a team will need to adapt the
+register and the report shape. If each session has its own worktree, the collision probe
+matters less, while the push queue still applies to sessions sharing one branch.
 
 ## Licenses and trademark
 
