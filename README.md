@@ -14,10 +14,11 @@ working, rewritten to fit any project.
 ## Start here: three things
 
 1. **Find out which of your checks are blind.** Copy `guards/gate_selftest.py`, describe your
-   existing checks in `tools/gates.json` (format: [`guards/gates.example.json`](guards/gates.example.json)),
-   and run `python3 gate_selftest.py tools/gates.json`. Each check runs on a clean copy, then on
-   a copy where the defect it claims to catch has been injected. A check that stays green is blind.
-   The script also lives alone in [`kalismeapp/gate-selftest`](https://github.com/kalismeapp/gate-selftest).
+   existing checks in `tools/gates.json` (format: the two-check example of
+   [`kalismeapp/gate-selftest`](https://github.com/kalismeapp/gate-selftest/blob/main/gates.example.json);
+   `guards/gates.example.json` holds the checks of the full setup below), and run `python3 gate_selftest.py tools/gates.json`.
+   Each check runs on a clean copy, then on a copy where the defect it claims to catch has been
+   injected. A check that stays green is blind. The script also lives alone in that repository.
 2. **Paste one rule into your `CLAUDE.md`:** "Written, committed, pushed and live are four
    different states. Before reporting one, prove it with a command (`grep`, `git log`,
    `git status`, the served page)."
@@ -81,7 +82,7 @@ The details, and the reason behind each rule: [`method/PRINCIPLES.md`](method/PR
 | [`method/`](method/) | The principles, grouped by mechanism |
 | [`template/CLAUDE.md`](template/CLAUDE.md) | A starting `CLAUDE.md`, with the core rules made generic |
 | [`skills/`](skills/) | The skills of the method, ready to copy into `.claude/skills/` |
-| [`guards/`](guards/) | The code: check self-test, collision probe, push queue, linters for the decision register and the lessons, a hook that refuses an incomplete report |
+| [`guards/`](guards/) | The code: check self-test, collision probe, push queue, taint guard (no contact with an unknown host after third-party content was read), linters for the decision register and the lessons, a hook that refuses an incomplete report |
 | [`registers/`](registers/) | Templates for the registers: decisions, lessons, routines |
 
 ## The full setup

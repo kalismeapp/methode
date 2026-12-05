@@ -1,9 +1,9 @@
 # Guards
 
-Seven small Python 3 scripts (one of them optional), no dependencies, for working with Claude Code without
+Eight small Python 3 scripts (one of them optional), no dependencies, for working with Claude Code without
 trusting an unverified green. MIT license. None of them modifies the project's files:
-`collision_probe.py` writes its claims inside `.git/`, `second_radar.py` writes its log
-in your home folder, `push_queue.py` pushes only when you run it.
+`collision_probe.py` writes its claims inside `.git/`, `second_radar.py` and `taint_guard.py`
+write their state in your home folder, `push_queue.py` pushes only when you run it.
 
 ## The guards
 
@@ -36,6 +36,19 @@ in your home folder, `push_queue.py` pushes only when you run it.
   after the preflight. Every wait is logged. No hook to wire: run
   `PUSH_QUEUE_PREFLIGHT="<your check>" python3 guards/push_queue.py push`; the matching
   pre-push example is in `skills/push-queue/SKILL.md`.
+- `taint_guard.py`: once a session has read third-party content (a web page, a search, any
+  MCP tool unless you list it under `trusted_tools`, a `curl` or `gh` that reads a foreign
+  host), a Bash command that reaches a host outside your list, to send or to read (`ssh`,
+  `scp`, `rsync`, `curl`, `wget`, `nc`, `gh`, `git clone` or `push` to a URL...), is refused
+  until you name that host in a message; so is a destination or a command built at run time,
+  a script piped into a shell, and any change to the guard or the network settings. The
+  command is read as a shell reads it, so a host quoted in a `grep` or written into a file
+  passes. Your own hosts go in `guards/taint_guard.json`
+  (`{"own_hosts": ["*.example.com", "10.0.0.*"]}`); each refusal is logged, without the
+  command, in `~/.claude/taint-guard/refusals.jsonl`, to correct the list when one was wrong.
+  The taint of a session is kept 30 days.
+  A seatbelt against injected instructions, not a sandbox: what it does not see is listed at
+  the top of the script.
 
 ## Wiring the hooks (`.claude/settings.json`)
 
@@ -49,7 +62,13 @@ in your home folder, `push_queue.py` pushes only when you run it.
     "PreToolUse": [
       { "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [ { "type": "command",
-          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/collision_probe.py\" hook" } ] }
+          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/collision_probe.py\" hook" } ] },
+      { "hooks": [ { "type": "command",
+          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/taint_guard.py\" hook" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command",
+          "command": "python3 \"$CLAUDE_PROJECT_DIR/guards/taint_guard.py\" prompt" } ] }
     ]
   }
 }
@@ -103,7 +122,8 @@ that is what you miss. To install it:
    script's header before using it. To use your own words, create
    `guards/second_radar.json` (same keys as the built-in lexicon). It is lexical: a stake worded differently is missed, and an
    everyday word can trigger it. Add these two keys inside the `hooks` object of
-   `.claude/settings.json`:
+   `.claude/settings.json` (if `UserPromptSubmit` is already there for the taint guard, add
+   the entry to its list):
 
 ```json
 "UserPromptSubmit": [

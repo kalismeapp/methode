@@ -15,11 +15,12 @@ n'importe quel projet.
 ## Commencer ici : trois gestes
 
 1. **Trouver lesquels de vos contrôles sont aveugles.** Copier `guards/gate_selftest.py`, décrire
-   vos contrôles existants dans `tools/gates.json` (format : [`guards/gates.example.json`](guards/gates.example.json)),
-   puis lancer `python3 gate_selftest.py tools/gates.json`. Chaque contrôle tourne sur une copie
-   propre, puis sur une copie où l'on a injecté le défaut qu'il prétend attraper. Un contrôle qui
-   reste vert est aveugle.
-   Le script existe aussi seul, dans [`kalismeapp/gate-selftest`](https://github.com/kalismeapp/gate-selftest).
+   vos contrôles existants dans `tools/gates.json` (format : l'exemple à deux contrôles de
+   [`kalismeapp/gate-selftest`](https://github.com/kalismeapp/gate-selftest/blob/main/gates.example.json) ;
+   `guards/gates.example.json` décrit les contrôles de l'installation complète, plus bas), puis lancer
+   `python3 gate_selftest.py tools/gates.json`. Chaque contrôle tourne sur une copie propre, puis
+   sur une copie où l'on a injecté le défaut qu'il prétend attraper. Un contrôle qui reste vert est
+   aveugle. Le script existe aussi seul, dans ce dépôt.
 2. **Coller une règle dans votre `CLAUDE.md` :** « Écrit, commité, poussé et en ligne sont quatre
    états différents. Avant d'en annoncer un, le prouver par une commande (`grep`, `git log`,
    `git status`, la page servie). »
@@ -90,7 +91,7 @@ comme « the user ». Le détail, et le pourquoi de chaque règle :
 | [`method/`](method/) | Les principes, classés par mécanisme |
 | [`template/CLAUDE.md`](template/CLAUDE.md) | Un `CLAUDE.md` de départ, avec les règles de base rendues génériques |
 | [`skills/`](skills/) | Les skills de la méthode, prêtes à copier dans `.claude/skills/` |
-| [`guards/`](guards/) | Le code : contre-épreuve des contrôles, sonde de collision, file de push, lint du registre de décisions et des leçons, hook qui refuse une restitution incomplète |
+| [`guards/`](guards/) | Le code : contre-épreuve des contrôles, sonde de collision, file de push, garde de souillure (aucun contact avec un hôte inconnu après la lecture d'un contenu tiers), lint du registre de décisions et des leçons, hook qui refuse une restitution incomplète |
 | [`registers/`](registers/) | Les modèles de registres : décisions, leçons, routines |
 
 ## L'installation complète
