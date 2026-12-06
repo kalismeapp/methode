@@ -151,6 +151,17 @@ irreversible decision carries `default: none`. On closure, `status` becomes `clo
 3. **Close the block**: `status` to `closed`, `closed on`, `proof`. Never delete a block: the
    register keeps its history. 🔴 **Then re-measure**: a closure written without a measurement from the same day is
    refused by the commit hook (to be written for the project), and rightly so.
+   **An answer that says "leave it" closes on the user's WORD, not on a probe verdict.** When the
+   answer is "leave it", "keep it", "don't add it", nothing changes in the code, so the probe keeps
+   returning `OPEN` forever: the condition it reports as `COVERED` describes the OTHER answer.
+   This is not a silent probe, and the rule against closing without a verdict does not apply. The block closes with the
+   exact quote in `proof`, followed by what was NOT touched, named file by file (what the session
+   would have written had the answer been the other one). The mandatory measurement still runs and
+   writes its `OPEN` into the block: it archives the chosen state, it is not a red light. Two checks
+   before reporting: did the block announce this case (what its default cannot produce)? Does the
+   answer match the written default? If so, say it: the user confirmed the default, they did not
+   decide against it. Do not delete the probe that became pointless: keeping the probes of closed
+   blocks is the convention.
 4. **Propagate**: the relevant memory, `tasks/lessons.md` if the answer corrects a way of working,
    and, if the answer amounts to a lasting rule, the project's method note where that rule belongs.
 5. Targeted commit (`git commit -- <paths>`), then push.

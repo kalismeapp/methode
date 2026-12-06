@@ -55,6 +55,27 @@ wait there before tuning anything.
 ## Rules that come with it
 
 - Commit only your own paths (`git commit -- <paths>`): the index is shared by every session of a checkout.
+- **Two sessions in the SAME file: `git commit -- <path>` takes their work too.** A path commits the
+  WHOLE file of the working tree, including another session's uncommitted lines; a commit without
+  paths takes the shared index, which may already hold their staged changes. Remedy: a PRIVATE index,
+  which touches neither theirs nor the working tree.
+  ```bash
+  export GIT_INDEX_FILE=<scratch>/my_index      # never .git/index
+  git read-tree HEAD
+  git add -- <my whole files>
+  git diff -U3 -- <shared file> > <scratch>/d.patch  # then keep ONLY my hunks (filter with a script)
+  git apply --cached <scratch>/d.patch
+  git diff --cached --stat                      # exactly my scope, nothing more
+  git commit -F - <<'MSG'
+  ...
+  MSG
+  unset GIT_INDEX_FILE
+  ```
+  Two steps afterwards, or a trap is left behind: (1) the shared index still holds the old HEAD for
+  my paths, so another session's plain `git commit` would REVERT mine: put them back on HEAD with
+  `git reset -q -- <my paths>` (it leaves the others' entries alone); (2) prove their hunk survived,
+  by counting their marker in `git diff -U0 -- <shared file>`. Filter hunks with a script rather than
+  by hand: a hunk kept by mistake does not show in a `--stat`.
 - Never force-push a shared branch. The queue refuses nothing for you: it only orders.
 - The preflight runs in a detached worktree: no ignored files, installed dependencies or submodules.
   Your preflight command prepares what it needs. Requires git 2.31 or later.

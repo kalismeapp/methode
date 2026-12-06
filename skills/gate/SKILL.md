@@ -147,6 +147,29 @@ file, the gate becomes a hook (`Stop`, `PreToolUse`). The pattern:
   `.claude/settings.json`, the command guarded by an existence test of the script, tried
   first through a pipe (`echo '<payload>' | bash -c "<command>"`), then the JSON validated.
 
+## Special case: proving a gate you cannot make pass here
+
+A session that is not allowed to write a shared file (another session holds it, or a build tool
+rewrites it) leaves a red gate behind and has no way to show that it will pass. "It will pass when
+the other session runs the applier" is not a measurement, it is an intention. Two pieces, and
+neither touches the repository:
+
+1. **A standalone applier, ADDITIVE and IDEMPOTENT**, in a scratch directory: one script that
+   carries its payload hard-coded, never overwrites a value already present (it reports it), and
+   re-checks the file it READS BACK after writing. A `--check` mode that writes nothing says what is
+   missing. Second run: 0 writes, exit 0.
+2. **A simulation tree that reproduces the RED, then the green.** When the gate computes its root
+   from its own location, a fake root in the scratch directory with the same relative paths is
+   enough. The tree must first return the SAME errors as the repository, then green after the
+   applier. The red first is what makes the green readable: without it, you prove the instrument
+   is blind, not that the defect is handled.
+
+The gate's script is COPIED into the tree, never linked: resolving `__file__` follows symbolic
+links, a linked script finds the REAL root and reads the real file, and the green is the
+repository's, not the tree's. Data files can be linked or copied freely. What the tree does not
+prove, and must be said: that the real file will be in that state when the applier runs (another
+session may write in between). It proves that the applier, run on today's state, is enough.
+
 ## Known pitfalls
 
 - **A script name cited in the preflight is not necessarily a gate.** It may appear
@@ -155,6 +178,12 @@ file, the gate becomes a hook (`Stop`, `PreToolUse`). The pattern:
 - **A ratchet whose ceiling lags behind the real count is silent tolerance**: the gate
   stays green while defects slip in under the ceiling. Only the counter-test
   exposes it.
+- **And its mirror: a ratchet exceeded by a NEW item is sorted before it is raised.** A ratchet that
+  COUNTS does not aim at zero: going over it does not say "defect", it says "look". In order: list
+  the counted occurrences, justify EACH new one on evidence, check that nothing else in the batch
+  carries the banned form, then raise the ceiling to the exact count with a dated note saying WHY
+  each newcomer is legitimate. Never the reverse: bending the content to fit under a ceiling, or
+  raising the ceiling without the sorting (that is the silent tolerance of the previous point).
 - **When a gate prints an instruction on every run, it is to be acted on, not read.**
   A warning displayed at every push and never followed is equivalent to an absent gate.
 - **A hand-enumerated list of markers always undercounts.** Pair it with a structural
@@ -252,3 +281,32 @@ file, the gate becomes a hook (`Stop`, `PreToolUse`). The pattern:
   while the preflight keeps judging everything; proven on a temporary tree in both
   directions. And if the defect is born from a tool action (a creation), also close it at the source
   with a `PreToolUse` hook.
+- **Renaming or moving a file leaves the register pointing at nothing, and the red that follows
+  does NOT look like a failing gate.** The `counter_test.file` of the case no longer exists, so the
+  gate is reported without a counter-test: nothing is wrong with the gate itself, and looking for
+  a broken one is a dead end. Two reflexes: every rename ends, in the SAME commit, with
+  `grep -rn "<old name>" tools/gates.json tools/ tests/`; and a red of the counter-test run is read
+  line by line, to separate a MISSING case (a path to fix in the register) from a case that LETS THE
+  DEFECT THROUGH (a gate to repair).
+- **When the register promises a failure that the code does not return, the CODE is wrong.** A
+  `covers` field that promises a failure, over a script that only prints a warning, is a promise
+  nobody keeps: the warning fires at every preflight, nobody reads it, and coverage recedes. The register is the public
+  promise of the gate: close the gap by hardening the code, in the same commit that aligns `covers`
+  and `does_not_cover` (which then names what stays a mere warning, and why). **Corollary:** when the
+  defect cannot be injected into a file without being caught first by ANOTHER check of the same gate,
+  the counter-test does not live in the register's `counter_test`, it lives in the script. Extract the DECISION into a
+  function, give it a `--self-test` that checks both outcomes in memory, declare it
+  `carries_its_counter_test`, and prove the self-test is not empty with a mutant: put the old verdict
+  back in a copy outside the repository, it must go red and name the case.
+- **A test that READS the source file can be counter-tested without rebuilding.** If it opens the
+  source rather than instantiating the code, the test binary rereads the disk at each run: edit the
+  source, rerun only that suite on the last test build, read the named red, then restore from a copy
+  taken BEFORE. Never restore with `git checkout -- <file>` in a shared working tree: it erases what
+  another session wrote in the same file.
+- **A lock carried by a harness plugin is never proven in the session that installs it.** Its unit
+  tests prove its pure functions; the engine path is proven only by a FRESH engine: a sandbox
+  outside the repository, a test state, then a non-interactive run of the harness with the plugin
+  loaded and the forbidden action as prompt, run in BOTH directions (refused, then allowed once
+  the release marker is set). A session opened before the installation runs the old module, and a
+  partial reload can disarm the locks entirely: neither the old nor the new module can be trusted
+  in the session that installs.

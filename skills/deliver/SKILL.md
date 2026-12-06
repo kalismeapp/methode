@@ -20,12 +20,22 @@ them, then holds the 7 checks they have in common. A step that does not apply is
    (`bash tools/preflight.sh`, to write for the project) when the push will run it anyway: a red
    seen here is fixed before reaching the other sessions. A red is read on evidence; a red that is
    someone else's is reported, not bypassed (`--no-verify` forbidden).
+   **A test run is judged on its COUNTED failures, never on a verdict line read in passing.** A log
+   can carry several verdicts (build phase, execution phase), and `grep | tail` lands on the wrong
+   one: count every failure marker, each count must be 0. An isolated red is **rerun alone** before
+   being blamed on my diff: green alone and red in parallel means a global state shared between
+   suites, not my regression.
 3. **Deployment**, through the surface's tool and only it. If the surface requires an explicit move
    from the user, stop here and ask them, with what goes out.
 4. **Served proof**: what the public sees, not what I wrote. Page: fingerprint of the served file
    against that of the local file (`curl -s <url> | md5` against `md5 -q <file>`); API: a real call
    and its response; third-party service: reread through its API after writing; document: the
    downloaded file. "Committed and pushed" is not "live".
+   **Follow redirects (`curl -sL`) and fetch the canonical host**: a bare domain that answers with a
+   redirect gives an empty body, so a `grep -c` returning 0 measures NOTHING. A zero is
+   counter-tested before any conclusion: the same count without the filter, or the size of the body
+   (a few hundred bytes is a redirect, not a page). A false zero does more than lie: it can trigger a
+   differential deployment that ships other sessions' unfinished commits.
    **End to end, if the delivery is large** (money, two links of a chain, opening a service): walk
    the chain like a user on a test environment, and fix each defect with its test. Otherwise: one
    line "no chain touched".
