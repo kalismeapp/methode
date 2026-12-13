@@ -76,6 +76,12 @@ wait there before tuning anything.
   `git reset -q -- <my paths>` (it leaves the others' entries alone); (2) prove their hunk survived,
   by counting their marker in `git diff -U0 -- <shared file>`. Filter hunks with a script rather than
   by hand: a hunk kept by mistake does not show in a `--stat`.
+- **An append-only register is the commonest merge conflict.** Every session adds its blocks at the
+  end of the same file, so two simultaneous additions collide as text. When it is the ONLY file in
+  conflict, do not resolve it by hand line by line: start from the remote version and replay only
+  the blocks you added or changed (a block touched on both sides is merged line by line), then
+  conclude the merge. Stop and decide by hand if the same line of a block changed on both sides
+  (concurrent closing, a number taken twice), and never renumber a block that is already on the remote.
 - Never force-push a shared branch. The queue refuses nothing for you: it only orders.
 - The preflight runs in a detached worktree: no ignored files, installed dependencies or submodules.
   Your preflight command prepares what it needs. Requires git 2.31 or later.

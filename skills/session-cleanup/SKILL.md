@@ -1,6 +1,6 @@
 ---
 name: session-cleanup
-description: Clean up finished Claude sessions and their worktrees (working folders under .claude/worktrees/) without breaking anything and without asking, through 3 measurements and then archiving the session, which is reversible. Use when disk or a backup is growing, when an inventory shows clean worktrees that are already merged, when the sidebar overflows with finished sessions, or before telling the user "N worktrees remain".
+description: Clean up finished Claude sessions and their worktrees (working folders under .claude/worktrees/) without breaking anything and without asking, through 3 measurements and then archiving the session, which is reversible. Use when disk or a backup is growing, when an inventory shows clean worktrees that are already merged, when the sidebar overflows with finished sessions, when the user asks for a "big cleanup" (simulators, test clones, build caches), or before telling the user "N worktrees remain".
 ---
 
 # /session-cleanup: a finished worktree is put away through its session, without asking
@@ -56,3 +56,39 @@ charge: it changes only with their agreement. The application does not archive (
 be rechecked) a running session, nor a worktree with uncommitted work: this cleanup remains useful
 for what it leaves. Read the setting's value before mentioning it, and do not question it again
 without new measurement.
+
+## Beyond worktrees: the other disk reservoirs
+
+On a typical development machine, worktrees are often not the biggest reservoir. Measure each
+one before touching it, in this order of gain:
+
+1. **Parallel test clones.** A test run split across several runners copies a simulator per runner
+   and never removes it. Check that no build is running (`pgrep -fl xcodebuild`), then delete the
+   whole testing set with the simulator tool (`xcrun simctl --set testing delete all`); the IDE
+   recreates what it needs. `du` overstates: the clones share their blocks.
+2. **Simulators on an uninstalled runtime.** They cannot boot any more. `xcrun simctl delete
+   unavailable` removes them and touches no live device; read `isAvailable` in `xcrun simctl list
+   devices -j` first.
+3. **Simulators of finished tasks**, recognizable by being named after a task. Date of last use: the
+   newest timestamp under the device's application containers and preferences (the "last booted"
+   field is often empty). Keep the one used for release testing, any device a session has booted,
+   and the matrix of watches and foldables. A default device that keeps old data is emptied with
+   `xcrun simctl erase <udid>`. A device folder without `device.plist` is a leftover.
+4. **Named build folders** (`-derivedDataPath` per session, never removed): to the trash after 5 days
+   without a write. Keep any folder another skill cites by name.
+5. **Derived data of a vanished worktree**: the workspace path in its `info.plist` points at nothing.
+   Never touch those of projects that still exist: they belong to the person's own IDE.
+6. **Device support files**: keep only the OS versions of the real devices in use.
+
+Do not touch the archives of uploaded builds, nor worktrees that serve as tools for another skill.
+Do not delete local Time Machine snapshots: they are the person's restore points, and the disk
+space they hold returns on its own under pressure or at expiry. So `df` does not move at once; say so.
+
+**The trash.** Moving to the trash frees nothing, and the harness refuses a permanent empty, even
+with agreement. Check that it holds nothing else (`ls -A ~/.Trash`), then give the person the one
+command that empties it (`osascript -e 'tell application "Finder" to empty trash'`).
+
+**Worktrees kept after archiving.** When the person has allowed discarding them if there is no risk:
+for each, `git cherry` against the main branch (a `+` already on a remote branch,
+`git branch -r --contains`, is not lost) and a search for its untracked files elsewhere. Whatever
+exists nowhere else is copied to an archive folder before the discard.
